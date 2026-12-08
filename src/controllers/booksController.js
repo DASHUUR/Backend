@@ -35,9 +35,10 @@ export function buildOrderBy(query) {
 
 export const getBooks = async (req, res) => {
   try {
-    const { page, limit, skip } = getPaging(req.query);
-    const where = buildWhere(req.query);
-    const orderBy = buildOrderBy(req.query);
+    const query = req.valid?.query ?? req.query;
+    const { page, limit, skip } = getPaging(query);
+    const where = buildWhere(query);
+    const orderBy = buildOrderBy(query);
 
     const [books, total] = await Promise.all([
       prisma.book.findMany({ where, orderBy, skip, take: limit, include: { author: true } }),
@@ -59,10 +60,7 @@ export const getBooks = async (req, res) => {
 };
 
 export const getBookById = async (req, res) => {
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id) || id < 1) {
-    return res.status(400).json({ error: "id тоо байх ёстой" });
-  }
+  const id = req.valid?.params?.id ?? Number(req.params.id);
 
   try {
     const book = await prisma.book.findUnique({
@@ -79,23 +77,9 @@ export const getBookById = async (req, res) => {
 
 export const createBook = async (req, res) => {
   try {
-    const { title, price, authorId, isAvailable } = req.body;
-    if (
-      typeof title !== "string" || !title.trim() ||
-      !Number.isInteger(price) ||
-      !Number.isInteger(authorId)
-    ) {
-      return res.status(400).json({
-        error: "title, price, authorId заавал зөв утгатай байна"
-      });
-    }
-
     const book = await prisma.book.create({
       data: {
-        title: title.trim(),
-        price,
-        authorId,
-        ...(typeof isAvailable === "boolean" ? { isAvailable } : {})
+        ...req.valid.body
       },
       include: { author: true }
     });
@@ -107,9 +91,9 @@ export const createBook = async (req, res) => {
 
 export const updateBook = async (req, res) => {
   try {
-    const id = Number(req.params.id);
-    if (Number.isNaN(id)) return res.status(400).json({ error: "id тоо байх ёстой" });
-    const book = await prisma.book.update({ where: { id }, data: req.body });
+    const id = req.valid?.params?.id ?? Number(req.params.id);
+    const data = req.valid?.body ?? req.body;
+    const book = await prisma.book.update({ where: { id }, data });
     res.json(book);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -118,8 +102,7 @@ export const updateBook = async (req, res) => {
 
 export const deleteBook = async (req, res) => {
   try {
-    const id = Number(req.params.id);
-    if (Number.isNaN(id)) return res.status(400).json({ error: "id тоо байх ёстой" });
+    const id = req.valid?.params?.id ?? Number(req.params.id);
     await prisma.book.delete({ where: { id } });
     res.status(204).send();
   } catch (err) {

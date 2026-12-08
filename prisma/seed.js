@@ -1,8 +1,9 @@
 import { prisma } from "../src/db.js";
 
 async function main() {
-  await prisma.book.deleteMany();
-  await prisma.author.deleteMany();
+  await prisma.$executeRawUnsafe(
+    'TRUNCATE TABLE "Book", "Author" RESTART IDENTITY CASCADE'
+  );
 
   const bat = await prisma.author.create({
     data: { name: "Бат" }
