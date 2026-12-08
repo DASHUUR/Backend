@@ -1,4 +1,8 @@
 import express from "express";
+import swaggerUi from "swagger-ui-express";
+import YAML from "yaml";
+import fs from "node:fs";
+import path from "node:path";
 import booksRouter from "./routes/books.js";
 import usersRouter from "./routes/users.js";
 import authorsRouter from "./routes/authors.js";
@@ -7,6 +11,10 @@ const app = express();
 
 app.use(express.json());
 app.set("json spaces", 2);
+const openApiSpec = YAML.parse(
+  fs.readFileSync(path.resolve(process.cwd(), "openapi.yaml"), "utf8")
+);
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 app.use("/books", booksRouter);
 app.use("/users", usersRouter);
 app.use("/authors", authorsRouter);

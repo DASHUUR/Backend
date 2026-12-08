@@ -23,6 +23,8 @@ export function buildWhere(query) {
   if (typeof query.author === "string" && query.author.trim()) {
     where.author = { is: { name: { contains: query.author.trim(), mode: "insensitive" } } };
   }
+  const authorId = Number(query.authorId);
+  if (Number.isInteger(authorId) && authorId > 0) where.authorId = authorId;
   return where;
 }
 
@@ -56,9 +58,47 @@ export const getBooks = async (req, res) => {
   }
 };
 
+export const getBookById = async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) {
+    return res.status(400).json({ error: "id тоо байх ёстой" });
+  }
+
+  try {
+    const book = await prisma.book.findUnique({
+      where: { id },
+      include: { author: true }
+    });
+
+    if (!book) return res.status(404).json({ error: "Ном олдсонгүй" });
+    res.json(book);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 export const createBook = async (req, res) => {
   try {
-    const book = await prisma.book.create({ data: req.body });
+    const { title, price, authorId, isAvailable } = req.body;
+    if (
+      typeof title !== "string" || !title.trim() ||
+      !Number.isInteger(price) ||
+      !Number.isInteger(authorId)
+    ) {
+      return res.status(400).json({
+        error: "title, price, authorId заавал зөв утгатай байна"
+      });
+    }
+
+    const book = await prisma.book.create({
+      data: {
+        title: title.trim(),
+        price,
+        authorId,
+        ...(typeof isAvailable === "boolean" ? { isAvailable } : {})
+      },
+      include: { author: true }
+    });
     res.status(201).json(book);
   } catch (err) {
     res.status(400).json({ error: err.message });
