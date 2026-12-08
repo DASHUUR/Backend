@@ -7,16 +7,27 @@ export const initialUsers = [
   { id: 4, name: "Saruul", email: "saruul@example.com", role: "librarian" }
 ];
 
-export const getUsers = async (req, res, next) => {
-  try {
-    const users = await prisma.user.findMany();
-    res.json(users);
-  } catch (err) {
-    next(err);
-  }
+export const getUsers = async (req, res) => {
+  res.json(initialUsers);
 };
 
-export const createUser = async (req, res, next) => {
+export const getUserById = async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ error: "id тоо байх ёстой" });
+  }
+
+  const user = initialUsers.find((user) => user.id === id);
+
+  if (!user) {
+    return res.status(404).json({ error: "Хэрэглэгч олдсонгүй" });
+  }
+
+  res.json(user);
+};
+
+export const createUser = async (req, res, ) => {
   try {
     const user = await prisma.user.create({
       data: req.body
@@ -27,7 +38,7 @@ export const createUser = async (req, res, next) => {
   }
 };
 
-export const updateUser = async (req, res, next) => {
+export const updateUser = async (req, res, ) => {
   try {
     const id = Number(req.params.id);
     if (Number.isNaN(id)) {
@@ -43,7 +54,7 @@ export const updateUser = async (req, res, next) => {
   }
 };
 
-export const deleteUser = async (req, res, next) => {
+export const deleteUser = async (req, res, ) => {
   try {
     const id = Number(req.params.id);
     if (Number.isNaN(id)) {

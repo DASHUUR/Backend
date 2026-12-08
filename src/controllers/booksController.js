@@ -1,15 +1,11 @@
 import { prisma } from "../db.js";
+import { initialUsers } from "./usersController.js";
 
-export const getBooks = async (req, res, next) => {
-  try {
-    const books = await prisma.book.findMany();
-    res.json(books);
-  } catch (err) {
-    next(err);
-  }
+export const getBooks = async (req, res) => {
+  res.json(initialUsers);
 };
 
-export const createBook = async (req, res, next) => {
+export const createBook = async (req, res, ) => {
   try {
     const book = await prisma.book.create({
       data: req.body
@@ -20,7 +16,7 @@ export const createBook = async (req, res, next) => {
   }
 };
 
-export const updateBook = async (req, res, next) => {
+export const updateBook = async (req, res, ) => {
   try {
     const id = Number(req.params.id);
     if (Number.isNaN(id)) {
@@ -36,7 +32,7 @@ export const updateBook = async (req, res, next) => {
   }
 };
 
-export const deleteBook = async (req, res, next) => {
+export const deleteBook = async (req, res, ) => {
   try {
     const id = Number(req.params.id);
     if (Number.isNaN(id)) {
