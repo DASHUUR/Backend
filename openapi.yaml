@@ -5,10 +5,16 @@ info:
   description: BED411 номын сангийн API
 servers:
   - url: http://localhost:3000
+tags:
+  - name: books
+    description: Номын CRUD үйлдлүүд
+  - name: authors
+    description: Зохиогчийн CRUD үйлдлүүд
 paths:
   /books:
     get:
       summary: Номын жагсаалт
+      tags: [books]
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
@@ -46,6 +52,7 @@ paths:
                 $ref: '#/components/schemas/BookList'
     post:
       summary: Ном нэмэх
+      tags: [books]
       requestBody:
         required: true
         content:
@@ -74,6 +81,7 @@ paths:
   /books/{id}:
     get:
       summary: Нэг ном
+      tags: [books]
       parameters:
         - name: id
           in: path
@@ -87,6 +95,162 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Book'
+        '404':
+          description: Олдсонгүй
+    patch:
+      summary: Ном засах
+      tags: [books]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                price:
+                  type: integer
+                authorId:
+                  type: integer
+                isAvailable:
+                  type: boolean
+      responses:
+        '200':
+          description: Ном амжилттай засагдсан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '400':
+          description: Буруу request body эсвэл id
+        '404':
+          description: Олдсонгүй
+    delete:
+      summary: Ном устгах
+      tags: [books]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Ном амжилттай устгагдсан
+        '400':
+          description: Буруу id
+        '404':
+          description: Олдсонгүй
+  /authors:
+    get:
+      summary: Зохиогчдын жагсаалт
+      tags: [authors]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: q
+          in: query
+          description: Зохиогчийн нэрээр хайх текст
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Зохиогчдын жагсаалт
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorList'
+    post:
+      summary: Зохиогч нэмэх
+      tags: [authors]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+      responses:
+        '201':
+          description: Зохиогч амжилттай нэмэгдсэн
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Author'
+        '400':
+          description: Буруу request body
+  /authors/{id}:
+    get:
+      summary: Нэг зохиогч
+      tags: [authors]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Нэг зохиогч
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Author'
+        '404':
+          description: Олдсонгүй
+    patch:
+      summary: Зохиогч засах
+      tags: [authors]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+      responses:
+        '200':
+          description: Зохиогч амжилттай засагдсан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Author'
+        '400':
+          description: Буруу request body эсвэл id
+        '404':
+          description: Олдсонгүй
+    delete:
+      summary: Зохиогч устгах
+      tags: [authors]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Зохиогч амжилттай устгагдсан
+        '400':
+          description: Буруу id
         '404':
           description: Олдсонгүй
 components:
@@ -113,6 +277,36 @@ components:
           type: integer
         name:
           type: string
+        createdAt:
+          type: string
+          format: date-time
+        _count:
+          type: object
+          properties:
+            books:
+              type: integer
+    AuthorList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Author'
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            limit:
+              type: integer
+            total:
+              type: integer
+            pages:
+              type: integer
+            hasNext:
+              type: boolean
+            hasPrev:
+              type: boolean
     Book:
       type: object
       properties:
