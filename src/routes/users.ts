@@ -1,11 +1,5 @@
 import { Router } from "express";
-import {
-  getUsers,
-  getUserById,
-  createUser,
-  updateUser,
-  deleteUser
-} from "../controllers/usersController.js";
+import { getUsers, getUserById, createUser, updateUser, deleteUser } from "../controllers/usersController.js";
 
 const router = Router();
 

@@ -1,4 +1,12 @@
-export const validate = (schema, source = "body") => (req, res, next) => {
+import type { RequestHandler } from "express";
+import type { z } from "zod";
+
+type ValidationSource = "body" | "query" | "params";
+
+export const validate = <TSchema extends z.ZodTypeAny>(
+  schema: TSchema,
+  source: ValidationSource = "body"
+): RequestHandler => (req, res, next) => {
   const result = schema.safeParse(req[source]);
 
   if (!result.success) {

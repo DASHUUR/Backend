@@ -15,3 +15,8 @@ export const authorListQuerySchema = z.object({
 export const authorIdParams = z.object({
   id: z.coerce.number().int().positive("id эерэг бүхэл тоо байна")
 }).strict();
+
+export type CreateAuthor = z.infer<typeof createAuthorSchema>;
+export type UpdateAuthor = z.infer<typeof updateAuthorSchema>;
+export type AuthorListQuery = z.infer<typeof authorListQuerySchema>;
+export type AuthorIdParams = z.infer<typeof authorIdParams>;

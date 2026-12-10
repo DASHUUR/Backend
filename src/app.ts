@@ -11,15 +11,17 @@ const app = express();
 
 app.use(express.json());
 app.set("json spaces", 2);
+
 const openApiSpec = YAML.parse(
   fs.readFileSync(path.resolve(process.cwd(), "openapi.yaml"), "utf8")
 );
+
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 app.use("/books", booksRouter);
 app.use("/users", usersRouter);
 app.use("/authors", authorsRouter);
 
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT) || 3000;
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
