@@ -39,6 +39,11 @@ paths:
           in: query
           schema:
             type: integer
+        - name: author
+          in: query
+          description: Зохиогчийн нэрээр хайх текст
+          schema:
+            type: string
         - name: available
           in: query
           schema:
