@@ -6,6 +6,8 @@ import path from "node:path";
 import booksRouter from "./routes/books.js";
 import usersRouter from "./routes/users.js";
 import authorsRouter from "./routes/authors.js";
+import { notFound } from "./errors.js";
+import { errorHandler } from "./middleware/error.js";
 
 const app = express();
 
@@ -20,6 +22,8 @@ app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 app.use("/books", booksRouter);
 app.use("/users", usersRouter);
 app.use("/authors", authorsRouter);
+app.use((_req, _res, next) => next(notFound("Endpoint")));
+app.use(errorHandler);
 
 const PORT = Number(process.env.PORT) || 3000;
 app.listen(PORT, () => {

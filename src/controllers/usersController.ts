@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { badRequest, notFound } from "../errors.js";
 
 type User = {
   id: number;
@@ -21,13 +22,11 @@ export const getUsers = (_req: Request, res: Response): void => {
 export const getUserById = (req: Request, res: Response): void => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) {
-    res.status(400).json({ error: "id тоо байх ёстой" });
-    return;
+    throw badRequest("id тоо байх ёстой", "id");
   }
   const user = initialUsers.find((item) => item.id === id);
   if (!user) {
-    res.status(404).json({ error: "Хэрэглэгч олдсонгүй" });
-    return;
+    throw notFound("Хэрэглэгч");
   }
   res.json(user);
 };
@@ -42,8 +41,7 @@ export const updateUser = (req: Request, res: Response): void => {
   const id = Number(req.params.id);
   const index = initialUsers.findIndex((item) => item.id === id);
   if (index < 0) {
-    res.status(404).json({ error: "Хэрэглэгч олдсонгүй" });
-    return;
+    throw notFound("Хэрэглэгч");
   }
   initialUsers[index] = { ...initialUsers[index], ...req.body, id };
   res.json(initialUsers[index]);
@@ -53,8 +51,7 @@ export const deleteUser = (req: Request, res: Response): void => {
   const id = Number(req.params.id);
   const index = initialUsers.findIndex((item) => item.id === id);
   if (index < 0) {
-    res.status(404).json({ error: "Хэрэглэгч олдсонгүй" });
-    return;
+    throw notFound("Хэрэглэгч");
   }
   initialUsers.splice(index, 1);
   res.status(204).send();

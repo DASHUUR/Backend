@@ -1,13 +1,12 @@
 import type { Request, Response } from "express";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../db.js";
-import type { CreateBook, ListQuery, UpdateBook } from "../schemas/book.js";
+import { notFound } from "../errors.js";
+import { getValid } from "../utils/valid.js";
+import { toPage } from "../utils/page.js";
+import type { CreateBook, IdParams, ListQuery, UpdateBook } from "../schemas/book.js";
 
 const allowedSortFields = new Set(["id", "title", "price", "createdAt"]);
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Unknown error";
-}
 
 export function getPaging(query: Pick<ListQuery, "page" | "limit">) {
   const limit = Math.min(50, query.limit);
@@ -37,80 +36,50 @@ export function buildOrderBy(query: ListQuery): Prisma.BookOrderByWithRelationIn
 }
 
 export const getBooks = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const query = req.valid?.query as ListQuery;
-    const { page, limit, skip } = getPaging(query);
-    const where = buildWhere(query);
-    const orderBy = buildOrderBy(query);
+  const query = getValid<ListQuery>(req, "query");
+  const { page, limit, skip } = getPaging(query);
+  const where = buildWhere(query);
+  const orderBy = buildOrderBy(query);
 
-    const [books, total] = await Promise.all([
-      prisma.book.findMany({ where, orderBy, skip, take: limit, include: { author: true } }),
-      prisma.book.count({ where })
-    ]);
+  const [books, total] = await Promise.all([
+    prisma.book.findMany({ where, orderBy, skip, take: limit, include: { author: true } }),
+    prisma.book.count({ where })
+  ]);
 
-    const pages = Math.ceil(total / limit);
-    if (page > pages && pages > 0) {
-      res.status(404).json({ error: "Ийм хуудас байхгүй" });
-      return;
-    }
+  const pages = Math.ceil(total / limit);
+  if (page > pages && pages > 0) throw notFound("Хуудас");
 
-    res.json({
-      data: books,
-      meta: { page, limit, total, pages, hasNext: page < pages, hasPrev: page > 1 }
-    });
-  } catch (error) {
-    res.status(500).json({ error: errorMessage(error) });
-  }
+  res.json(toPage(books, total, page, limit));
 };
 
 export const getBookById = async (req: Request, res: Response): Promise<void> => {
-  const id = (req.valid?.params as { id: number }).id;
-
-  try {
-    const book = await prisma.book.findUnique({ where: { id }, include: { author: true } });
-    if (!book) {
-      res.status(404).json({ error: "Ном олдсонгүй" });
-      return;
-    }
-    res.json(book);
-  } catch (error) {
-    res.status(500).json({ error: errorMessage(error) });
-  }
+  const { id } = getValid<IdParams>(req, "params");
+  const book = await prisma.book.findUnique({ where: { id }, include: { author: true } });
+  if (!book) throw notFound("Ном");
+  res.json(book);
 };
 
 export const createBook = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const data = req.valid?.body as CreateBook;
-    const book = await prisma.book.create({
-      data: data as Prisma.BookUncheckedCreateInput,
-      include: { author: true }
-    });
-    res.status(201).json(book);
-  } catch (error) {
-    res.status(400).json({ error: errorMessage(error) });
-  }
+  const data = getValid<CreateBook>(req);
+  const book = await prisma.book.create({
+    data: data as Prisma.BookUncheckedCreateInput,
+    include: { author: true }
+  });
+  res.status(201).json(book);
 };
 
 export const updateBook = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const id = (req.valid?.params as { id: number }).id;
-    const data = req.valid?.body as UpdateBook;
-    const book = await prisma.book.update({
-      where: { id },
-      data: data as Prisma.BookUncheckedUpdateInput
-    });
-    res.json(book);
-  } catch (error) {
-    res.status(400).json({ error: errorMessage(error) });
-  }
+  const { id } = getValid<IdParams>(req, "params");
+  const data = getValid<UpdateBook>(req);
+  const book = await prisma.book.update({
+    where: { id },
+    data: data as Prisma.BookUncheckedUpdateInput
+  });
+  res.json(book);
 };
 
 export const deleteBook = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const id = (req.valid?.params as { id: number }).id;
-    await prisma.book.delete({ where: { id } });
-    res.status(204).send();
-  } catch (error) {
-    res.status(400).json({ error: errorMessage(error) });
-  }
+  const { id } = getValid<IdParams>(req, "params");
+  await prisma.book.delete({ where: { id } });
+  res.status(204).send();
 };
