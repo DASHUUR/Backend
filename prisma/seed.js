@@ -1,9 +1,18 @@
 import { prisma } from "../src/db.js";
+import bcrypt from "bcrypt";
 
 async function main() {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "Book", "Author" RESTART IDENTITY CASCADE'
+    'TRUNCATE TABLE "User", "Book", "Author" RESTART IDENTITY CASCADE'
   );
+
+  const passwordHash = await bcrypt.hash("Password123!", 10);
+  await prisma.user.createMany({
+    data: [
+      { email: "user@ufe.mn", name: "UFE User", passwordHash, role: "USER" },
+      { email: "admin@ufe.mn", name: "UFE Admin", passwordHash, role: "ADMIN" }
+    ]
+  });
 
   const bat = await prisma.author.create({
     data: { name: "Бат" }
@@ -31,7 +40,7 @@ async function main() {
     ]
   });
 
-  console.log("Seed completed: 3 authors, 9 books");
+  console.log("Seed completed: 2 users, 3 authors, 9 books");
 }
 
 main()

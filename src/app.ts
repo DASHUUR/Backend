@@ -8,6 +8,7 @@ import usersRouter from "./routes/users.js";
 import authorsRouter from "./routes/authors.js";
 import { notFound } from "./errors.js";
 import { errorHandler } from "./middleware/error.js";
+import authRouter from "./routes/auth.js";
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 app.use("/books", booksRouter);
 app.use("/users", usersRouter);
 app.use("/authors", authorsRouter);
+app.use("/auth", authRouter);
 app.use((_req, _res, next) => next(notFound("Endpoint")));
 app.use(errorHandler);
 
