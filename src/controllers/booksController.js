@@ -9,7 +9,9 @@ export const initialBooks = [
 
 export const getBooks = async (req, res) => {
   try {
-    const books = await prisma.book.findMany();
+    const books = await prisma.book.findMany({
+      include: { author: true }
+    });
     res.json(books);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -19,7 +21,13 @@ export const getBooks = async (req, res) => {
 export const createBook = async (req, res) => {
   try {
     const book = await prisma.book.create({
-      data: req.body
+      data: {
+        title: req.body.title,
+        price: req.body.price,
+        isAvailable: req.body.isAvailable,
+        authorId: req.body.authorId
+      },
+      include: { author: true }
     });
     res.status(201).json(book);
   } catch (err) {
